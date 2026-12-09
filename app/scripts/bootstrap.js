@@ -5,7 +5,7 @@ var runningInIframe = window !== window.parent;
 
 if (!runningInIframe && bootstrapAppConfig.redirectToVueWhenNotInIframe) {
   // Redirect to the new UiTdatabank with the same path before Angular starts,
-  // so no auth check (and no old JWT login redirect) can run.
+  // so no auth check (and no old JWT login redirect) can run when the app is not running in an iframe.
   window.location.replace(
     bootstrapAppConfig.baseUrlVueApp + window.location.pathname + window.location.search + window.location.hash
   );
