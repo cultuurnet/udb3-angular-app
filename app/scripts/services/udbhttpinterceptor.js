@@ -15,7 +15,13 @@ angular
 function httpInterceptor($q, $location, $window, appConfig, $translate) {
   var language = $translate.use();
 
-  var login = function () {
+  var login = function (status) {
+    // In an iframe, let the parent window handle login instead of redirecting to the JWT provider.
+    if ($window !== $window.parent) {
+      $window.parent.postMessage({source: 'UDB', type: 'HTTP_ERROR_CODE', code: status}, '*');
+      return;
+    }
+
     var currentLocation = $location.absUrl(),
       authUrl = appConfig.authUrl + 'connect';
 
@@ -36,12 +42,12 @@ function httpInterceptor($q, $location, $window, appConfig, $translate) {
 
       // Check if the request got rejected because of authorization and redirect
       if (rejection.status === 401) {
-        login();
+        login(401);
       }
 
       // Maybe the user is
       if (rejection.status === 403) {
-        login();
+        login(403);
       }
 
       return $q.reject(rejection);
