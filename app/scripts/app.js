@@ -34,6 +34,20 @@ angular
     'tmh.dynamicLocale'
   ])
   .config(udbAppConfig)
+  .config(['$provide', function ($provide) {
+    // In an iframe, let the parent window handle login instead of redirecting to the JWT provider.
+    $provide.decorator('uitidAuth', ['$delegate', '$window', function ($delegate, $window) {
+      var originalLogin = $delegate.login;
+      $delegate.login = function () {
+        if ($window !== $window.parent) {
+          $window.parent.postMessage({source: 'UDB', type: 'HTTP_ERROR_CODE', code: 401}, '*');
+          return;
+        }
+        return originalLogin.apply($delegate, arguments);
+      };
+      return $delegate;
+    }]);
+  }])
   /* @ngInject */
   .run([
     'udbApi',
